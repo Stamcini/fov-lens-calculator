@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOV &amp; Focal Length Calculator</title>
+  <meta name="description" content="A self-contained calculator to size lenses and camera image-sensors: field of view, focal length, working distance, physical coverage, 35mm-equivalent, and resolution — for machine vision, robotics, and photography.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <span class="brand"><span class="logo">🔎</span><span><b>FOV &amp; Focal</b> Calculator</span></span>
+    <span class="tag">lenses &amp; camera chips</span>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" title="Theme: follows your system — click to change"><span class="theme-icon">🖥️</span></button>
+    <button class="reset-btn" type="button" title="Reset to defaults">Reset</button>
+  </header>
+
+  <main class="page">
+
+    <section class="hero">
+      <span class="kicker">📷 Pinhole optics · no install · offline</span>
+      <h1>Size your lens &amp; sensor for the job</h1>
+      <p class="lede">Tell the tool what you have — a lens, an image sensor, and how far the camera sits from the target — and it hands back the field of view, the physical area covered, the 35mm-equivalent, and how much of the world one pixel spans. Or flip it: say the view you need and it tells you which focal length (and which off-the-shelf lens) gets you there.</p>
+    </section>
+
+    <!-- ================= CALCULATOR ================= -->
+    <section class="calc">
+
+      <!-- LEFT: inputs -->
+      <aside>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="ic">🎛️</span>
+            <span class="name">Camera setup</span>
+            <span class="sub" id="modeSub">what I have → what I see</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="seg" role="tablist" aria-label="Direction">
+              <button type="button" id="modeFov" class="active">Field of view</button>
+              <button type="button" id="modeFocal">Find the lens</button>
+            </div>
+
+            <!-- primary field: swaps by mode -->
+            <div class="field" id="focalField">
+              <div class="lab"><label for="focal">Focal length</label><span class="hint">lens f-number distance</span></div>
+              <div class="row">
+                <div class="inputwrap"><input id="focal" type="number" class="unit-in" min="0.1" max="500" step="0.1" value="6"><span class="unit">mm</span></div>
+                <input id="focalRange" type="range" min="1" max="100" step="0.1" value="6">
+              </div>
+            </div>
+
+            <div class="field" id="fovField" hidden>
+              <div class="lab"><label for="targetHfov">Target field of view</label><span class="hint">the view you want</span></div>
+              <div class="row">
+                <div class="inputwrap"><input id="targetHfov" type="number" class="unit-in" min="5" max="178" step="1" value="60"><span class="unit">°</span></div>
+                <input id="targetHfovRange" type="range" min="5" max="170" step="1" value="60">
+              </div>
+              <div class="axis-row">
+                <span class="muted small">measured on</span>
+                <div class="seg seg-sm" id="targetAxis" role="group" aria-label="Target FOV axis">
+                  <button type="button" data-axis="h" class="active">Horizontal</button>
+                  <button type="button" data-axis="v">Vertical</button>
+                  <button type="button" data-axis="d">Diagonal</button>
+                </div>
+              </div>
+              <p class="muted small axis-note">Lens spec sheets usually quote the <b>diagonal</b> angle.</p>
+            </div>
+
+            <div class="field">
+              <div class="lab"><label for="sensor">Image sensor / format</label><span class="hint" id="sensorMatch"></span></div>
+              <select id="sensor"></select>
+              <div class="row" style="margin-top:.6rem; gap:.5rem;">
+                <div class="inputwrap" style="flex:1"><input id="sw" type="number" class="unit-in" min="0.5" max="60" step="0.01" value="4.8"><span class="unit">W mm</span></div>
+                <div class="inputwrap" style="flex:1"><input id="sh" type="number" class="unit-in" min="0.5" max="60" step="0.01" value="3.6"><span class="unit">H mm</span></div>
+              </div>
+              <div class="row" style="margin-top:.5rem; gap:.5rem;">
+                <div class="inputwrap" style="flex:1"><input id="sp" type="number" class="unit-in" min="1" max="20000" step="1" value="1280"><span class="unit">px W</span></div>
+              </div>
+              <p class="muted small axis-note">Horizontal pixel count (auto-filled from the preset) — sets the mm-per-pixel readout.</p>
+            </div>
+
+            <div class="field">
+              <div class="lab"><label for="working">Working distance</label><span class="hint">lens → object</span></div>
+              <div class="row">
+                <div class="inputwrap"><input id="working" type="number" class="unit-in" min="1" max="20000" step="1" value="500"><span class="unit">mm</span></div>
+                <input id="workingRange" type="range" min="50" max="5000" step="10" value="500">
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="lab"><label for="targetW">Target to fill the frame</label><span class="hint">optional</span></div>
+              <div class="row">
+                <div class="inputwrap"><input id="targetW" type="number" class="unit-in" min="0" max="100000" step="0.1" value=""><span class="unit">mm wide</span></div>
+              </div>
+              <p class="muted small axis-note">If set, the results show how far back to stand so a target this wide spans the full sensor width.</p>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:1.1rem 0;">
+            <div class="field">
+              <div class="lab"><label>Save this setup</label><span class="hint">named, in your browser</span></div>
+              <div class="row" style="gap:.5rem;">
+                <div class="inputwrap" style="flex:1.6"><input id="setName" type="text" placeholder="e.g. Conveyor cam, 300mm" maxlength="40"></div>
+                <button type="button" class="chip" id="saveBtn" title="Save current setup">＋ Save</button>
+              </div>
+              <div class="row" style="gap:.5rem; margin-top:.5rem;">
+                <div class="inputwrap" style="flex:1"><select id="savedSelect"><option value="">— saved setups —</option></select></div>
+                <button type="button" class="chip" id="loadBtn" title="Load selected setup">Load</button>
+                <button type="button" class="chip" id="delBtn" title="Delete selected setup">Delete</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: results + diagram + lens table -->
+      <main>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="ic">📐</span>
+            <span class="name">Results</span>
+            <span class="sub" id="resSub"></span>
+          </div>
+          <div class="panel-body">
+            <div class="tiles" id="results"></div>
+            <div id="resultWarns" class="result-warns" aria-live="polite"></div>
+            <div class="diagram-wrap">
+              <div id="diagram"></div>
+              <div class="diagram-legend">
+                <span><i class="dot" style="background:var(--info)"></i>Field covered at working distance</span>
+                <span><i class="dot" style="background:var(--accent)"></i>Lens &amp; FOV cone</span>
+                <span><i class="dot" style="background:var(--accent-2)"></i>Sensor</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="ic">🔍</span>
+            <span class="name">Which standard lens covers this?</span>
+            <span class="sub" id="tableSub"></span>
+          </div>
+          <div class="panel-body" style="padding:0;">
+            <div class="table-wrap">
+              <table class="dt" id="lensTable">
+                <thead><tr>
+                  <th>Lens</th><th>35mm-equiv</th><th>H-FOV</th><th>V-FOV</th><th>Field covered</th><th>mm / pixel</th>
+                </tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="small muted" style="padding:.7rem 1rem 0; margin:0;">Rows use your sensor &amp; working distance. The <span class="pill ok">highlighted</span> row is the standard lens whose field of view is closest to your target.</p>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section style="margin-top:2.5rem;">
+      <div class="panel">
+        <div class="panel-head"><span class="ic">🧠</span><span class="name">How it works — the three ideas</span><span class="sub">so you can sanity-check any answer</span></div>
+        <div class="panel-body">
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:.9rem;">
+
+            <div class="callout key">
+              <span class="ic">1</span>
+              <div class="body">
+                <b>Field of view is a cone through the lens.</b>
+                <div class="formula">FOV = 2 · atan( size / (2f) )</div>
+                The wider the sensor (size) or the shorter the focal length (f), the wider the cone — the more of the world you see. We compute it for horizontal (W), vertical (H), and diagonal (√(W²+H²)). Inverse: <code>f = size / (2·tan(FOV/2))</code> — that's "Find the lens".
+              </div>
+            </div>
+
+            <div class="callout key">
+              <span class="ic">2</span>
+              <div class="body">
+                <b>Coverage scales with distance (similar triangles).</b>
+                <div class="formula">field = working distance · size / f</div>
+                Step the camera further back and the imaged area grows in proportion. Magnification is <code>u / f</code> (usually &lt; 1). Divide the field width by the pixel count to get <b>mm of world per pixel</b> — the number that tells you if the camera resolves the detail you care about.
+              </div>
+            </div>
+
+            <div class="callout key">
+              <span class="ic">3</span>
+              <div class="body">
+                <b>35mm-equivalent lets you compare across sensors.</b>
+                <div class="formula">equiv = f · (43.27 / diagonal)</div>
+                A 6mm lens on a 1/3″ (6.0mm diagonal) sensor looks like a <b>43mm</b> full-frame lens. This "crop factor" is why a fixed-lens phone and a full-frame DSLR can both be "a normal 50mm". We use the <b>diagonal-based</b> convention (43.27mm full-frame diagonal), the one that reproduces the standard factors — Micro 4/3 = 2.0×, APS-C ≈ 1.5× — regardless of aspect ratio.
+              </div>
+            </div>
+
+          </div>
+
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:.9rem; margin-top:.9rem;">
+            <div class="callout warn">
+              <span class="ic">⚠️</span>
+              <div class="body"><b>Model limits.</b> This is the ideal pinhole model — exactly what lens spec sheets quote. Real wide/ultrawide lenses deviate from the cone due to <b>distortion</b> (barrel/pincushion), and the coverage formula assumes focus near the working distance. Expect a few percent of error on very wide angles; the 35mm-equiv and resolution readouts are reliable guidance, not a guarantee.</div>
+            </div>
+            <div class="callout note">
+              <span class="ic">ℹ️</span>
+              <div class="body"><b>"1/x-inch" is a lie (on purpose).</b> A "1/3-inch" sensor has a 6.0&nbsp;mm diagonal, not the 8.5&nbsp;mm the name implies — these are legacy marketing labels. Always use the <b>real active area (W × H)</b>, which is what this tool does. <span class="muted">The diagram is schematic: the cone opens in proportion to the true horizontal FOV (clamped for wide angles), but distances are not to scale.</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Self-contained &amp; offline — every file lives in this <code>fov-lens-calculator</code> folder. Your saved setups live only in this browser (localStorage). Built with the same design language as <a href="../learn-the-web/index.html">Learn the Web</a>.
+    </div>
+
+  </main>
+
+  <script src="optics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
