@@ -2,10 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>FOV &amp; Focal Length Calculator</title>
   <meta name="description" content="A self-contained calculator to size lenses and camera image-sensors: field of view, focal length, working distance, physical coverage, 35mm-equivalent, and resolution — for machine vision, robotics, and photography.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="icons/icon-16.png" sizes="16x16">
+  <link rel="icon" href="icons/icon-32.png" sizes="32x32">
+  <!-- Progressive web app: installable to the Dock / home screen from any web host -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4338ca">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FOV Calc">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,6 +24,7 @@
     <span class="brand"><span class="logo">🔎</span><span><b>FOV &amp; Focal</b> Calculator</span></span>
     <span class="tag">lenses &amp; camera chips</span>
     <div class="spacer"></div>
+    <button class="install-btn" type="button" id="installBtn" hidden title="Install as an app">⬇ Install</button>
     <button class="theme-toggle" type="button" title="Theme: follows your system — click to change"><span class="theme-icon">🖥️</span></button>
     <button class="reset-btn" type="button" title="Reset to defaults">Reset</button>
   </header>
@@ -21,7 +32,7 @@
   <main class="page">
 
     <section class="hero">
-      <span class="kicker">📷 Pinhole optics · no install · offline</span>
+      <span class="kicker">📷 Pinhole optics · offline · installable</span>
       <h1>Size your lens &amp; sensor for the job</h1>
       <p class="lede">Tell the tool what you have — a lens, an image sensor, and how far the camera sits from the target — and it hands back the field of view, the physical area covered, the 35mm-equivalent, and how much of the world one pixel spans. Or flip it: say the view you need and it tells you which focal length (and which off-the-shelf lens) gets you there.</p>
     </section>

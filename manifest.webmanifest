@@ -1,0 +1,19 @@
+{
+  "name": "FOV & Focal Length Calculator",
+  "short_name": "FOV Calc",
+  "description": "Size camera lenses and image sensors: field of view, focal length, working distance, physical coverage, 35mm-equivalent, and resolution. Offline, no install required.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1119",
+  "theme_color": "#4338ca",
+  "categories": ["utilities", "productivity", "development"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

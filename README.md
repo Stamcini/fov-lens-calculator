@@ -2,7 +2,7 @@
 
 A **self-contained, offline web tool** for sizing lenses and camera image-sensors. Tell it what you have — a lens, an image sensor, and how far the camera sits from the target — and it hands back the field of view, the physical area covered, the 35mm-equivalent ("crop"), and how much of the real world one pixel spans. Or flip it: say the field of view you need and it tells you which focal length (and which standard lens) gets you there.
 
-Built for **machine vision, robotics, and photography** — no install, no build step, no account, no network.
+Built for **machine vision, robotics, and photography** — no build step, no account, no network. Runs straight from the files, and also works as an **installable offline web app** (see [Install as an app](#install-as-an-app-optional)).
 
 ## Get started
 
@@ -38,14 +38,34 @@ Plain, dependency-free HTML/CSS/JS. Every file works offline over `file://`.
 
 ```
 fov-lens-calculator/
-├── index.html    # the tool: inputs, results, diagram, lens table, how-it-works
-├── styles.css    # the design system (same tokens/theme as learn-the-web)
-├── optics.js     # pure optics functions + sensor preset data (no DOM)
-├── app.js        # UI layer: reads inputs, calls optics.js, renders everything
+├── index.html          # the tool: inputs, results, diagram, lens table, how-it-works
+├── styles.css          # the design system (same tokens/theme as learn-the-web)
+├── optics.js           # pure optics functions + sensor preset data (no DOM)
+├── app.js              # UI layer: reads inputs, calls optics.js, renders everything
+├── manifest.webmanifest# web-app manifest (name, icons, standalone display)
+├── sw.js               # service worker — offline cache, versioned (bump CACHE to update)
+├── icons/              # app icons: 16/32/192/512, maskable 192/512, apple-touch 180
 └── README.md
 ```
 
 **`optics.js`** is the load-bearing piece — a set of pure functions (no DOM, no state) so the math is trivially testable. **`app.js`** only reads inputs, calls those functions, and renders. To add a sensor preset, add one object to `FOV.SENSORS` in `optics.js`. To change the standard-lens lineup, edit `FOV.FOCAL_LINEUP`. To add a new computed quantity, add a pure function to `optics.js` and a tile in `app.js`'s `renderResults`.
+
+**PWA note:** `sw.js` precaches the app shell so it loads offline. It is versioned (`const CACHE = 'fov-lens-vN'`) — if you add or change a precached file, bump the version number so the new shell replaces the old one cleanly.
+
+## Install as an app (optional)
+
+The calculator works fine as plain files — just open `index.html`. To install it as a **standalone app** (Dock icon on desktop, home-screen icon on a phone) with full offline support, it must be served from a **web host**: the browser's install prompt never fires from `file://`.
+
+All asset paths are relative, so it installs correctly from **any base URL** — a domain root *or* a subdirectory like `https://you.github.io/repo/`.
+
+**Option A — local preview (no account):**
+```
+cd fov-lens-calculator
+python3 -m http.server          # or: npx serve .
+```
+Open `http://localhost:8000`, then click **⬇ Install** in the topbar (desktop Chrome/Edge) or *Share → Add to Home Screen* (mobile). The button only appears once the browser can actually install.
+
+**Option B — host it (shareable + installable on any device):** push this folder to any static host. For GitHub Pages: create a repo, push the folder, enable Pages (Settings → Pages → deploy from branch). Then open the resulting `https://…` URL and install from there — it works offline afterwards via the service worker, and `?mode=focal` deep links keep working offline too.
 
 ## Credits
 

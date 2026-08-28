@@ -172,6 +172,15 @@ code { font-family: var(--mono); }
 }
 .topbar .theme-toggle:hover { border-color: var(--accent); background: var(--surface-2); }
 .topbar .theme-toggle:active { transform: translateY(1px); }
+/* In-app "Install" — shown only when the browser fires beforeinstallprompt. */
+.topbar .install-btn {
+  font-size: .78rem; font-weight: 650; cursor: pointer; white-space: nowrap;
+  color: var(--accent-ink); background: var(--accent);
+  border: 1px solid var(--accent); padding: .35rem .75rem; border-radius: 99px;
+  transition: filter .12s, transform .05s;
+}
+.topbar .install-btn:hover { filter: brightness(1.08); }
+.topbar .install-btn:active { transform: translateY(1px); }
 .topbar .reset-btn {
   font-size: .78rem; color: var(--text-3); border: 1px solid var(--border);
   background: transparent; padding: .35rem .7rem; border-radius: 99px; cursor: pointer;

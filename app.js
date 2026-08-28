@@ -24,7 +24,8 @@
     diagram: $('#diagram'), tableSub: $('#tableSub'),
     tbody: $('#lensTable tbody'),
     setName: $('#setName'), saveBtn: $('#saveBtn'),
-    savedSelect: $('#savedSelect'), loadBtn: $('#loadBtn'), delBtn: $('#delBtn')
+    savedSelect: $('#savedSelect'), loadBtn: $('#loadBtn'), delBtn: $('#delBtn'),
+    installBtn: $('#installBtn')
   };
 
   /* ---------------- number formatting ---------------- */
@@ -429,11 +430,45 @@
     applyTheme();
   }
 
+  /* ---------------- install as a PWA ---------------- */
+  /* Browsers only offer to install from a web host (not file://), and only
+     after the page has proven itself installable (valid manifest + icons). We
+     catch the browser's native beforeinstallprompt event, stash it, and reveal
+     our own "Install" button; clicking it re-fires the prompt. On mobile the
+     same manifest drives the "Add to Home Screen" / "Install" menu item, so
+     there is nothing extra to do there. */
+  var deferredInstallPrompt = null;
+  function enableInstallPrompt() {
+    if (!el.installBtn) return;
+    if (deferredInstallPrompt) { el.installBtn.hidden = false; return; }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();                 // stop the browser's own automatic UI
+      deferredInstallPrompt = e;
+      el.installBtn.hidden = false;
+    });
+    el.installBtn.addEventListener('click', async function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;       // consumed either way
+      el.installBtn.hidden = true;
+    });
+    // If the app was installed via the browser's own UI (or is already a PWA),
+    // hide the button — there's nothing left to install.
+    window.addEventListener('appinstalled', function () {
+      el.installBtn.hidden = true;
+    });
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+      el.installBtn.hidden = true;        // already running as an installed app
+    }
+  }
+
   /* ---------------- wire up ---------------- */
   function init() {
     applyTheme();
     buildSensorSelect();
     renderSavedSelect();
+    enableInstallPrompt();
 
     el.modeFov.addEventListener('click', function () { setMode('fov'); });
     el.modeFocal.addEventListener('click', function () { setMode('focal'); });
@@ -513,4 +548,17 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // Register the offline service worker. Only meaningful on a secure origin
+  // (https or localhost) — over file:// there is no secure context, so we
+  // skip silently and the tool still works fine as plain static files.
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = location.protocol === 'https:' ||
+      location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!secure) return;
+    navigator.serviceWorker.register('sw.js').catch(function () { /* non-fatal */ });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', registerServiceWorker);
+  else registerServiceWorker();
 })();
